@@ -26,19 +26,27 @@ function initSmoothScroll() {
     });
 }
 
+// Carousel Configuration
+// Add or remove images from this array to update the carousel
+const carouselImages = [
+];
+
 // Initialize page
 document.addEventListener('DOMContentLoaded', () => {
     initSmoothScroll();
     
     // Initialize carousel
-    const slides = document.querySelectorAll('.carousel-slide');
-    const dots = document.querySelectorAll('.carousel-dot');
+    const carousel = document.querySelector('.carousel');
     
-    if (slides.length > 0) {
+    if (carousel && carouselImages.length > 0) {
         let currentSlide = 0;
         let slideInterval;
         
+        // Define navigation functions first (before creating dots)
         function showSlide(index) {
+            const slides = document.querySelectorAll('.carousel-slide');
+            const dots = document.querySelectorAll('.carousel-dot');
+            
             slides.forEach(slide => slide.classList.remove('active'));
             dots.forEach(dot => dot.classList.remove('active'));
             
@@ -66,6 +74,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 changeSlide(1);
             }, 5000);
         }
+        
+        // Dynamically build carousel slides and dots
+        carouselImages.forEach((imgPath, index) => {
+            // Create slide
+            const slide = document.createElement('div');
+            slide.className = 'carousel-slide' + (index === 0 ? ' active' : '');
+            slide.innerHTML = `
+                <div class="slide-blur-bg" style="background-image: url('${imgPath}');"></div>
+                <img class="slide-main-img" src="${imgPath}" alt="Minecraft Build">
+            `;
+            carousel.insertBefore(slide, carousel.querySelector('.carousel-arrow'));
+            
+            // Create dot
+            const dotsContainer = carousel.querySelector('.carousel-dots');
+            const dot = document.createElement('span');
+            dot.className = 'carousel-dot' + (index === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(index);
+            dotsContainer.appendChild(dot);
+        });
         
         // Auto-advance slides
         slideInterval = setInterval(() => {
