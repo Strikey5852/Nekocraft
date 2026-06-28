@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
 document.getElementById('mapBtn')?.addEventListener('click', function(e) {
     e.preventDefault();
     // Replace with actual BlueMap URL
-    const blueMapURL = 'https://map.nekocraft.net';
+    const blueMapURL = 'https://bluecolored.de/bluemap';
     window.open(blueMapURL, '_blank');
 });
 
