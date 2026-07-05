@@ -26,87 +26,129 @@ function initSmoothScroll() {
     });
 }
 
-// Carousel Configuration
-// Add or remove images from this array to update the carousel
-const carouselImages = [
-];
+// Carousel Configuration - Season 1 and Season 2
+// Add images to the arrays below. Format: 'folder/image.png'
+const carouselSeasons = {
+    S1: [
+        'S1/s1-1.png',
+        'S1/s1-2.png',
+        'S1/s1-3.png',
+        'S1/s1-4.png',
+        'S1/s1-5.png',
+        'S1/s1-6.jpg',
+        'S1/s1-7.png',
+        'S1/s1-8.png',
+        'S1/s1-9.png'
+    ],
+    S2: [
+    ]
+};
+
+let currentSeason = 'S1';
+let slideInterval;
+
+function buildCarousel(season) {
+    const carousel = document.querySelector('.carousel');
+    const images = carouselSeasons[season];
+    
+    if (!carousel || !images || images.length === 0) return;
+    
+    // Remove existing slides (keep arrows, dots container, and toggle)
+    const existingSlides = carousel.querySelectorAll('.carousel-slide');
+    existingSlides.forEach(slide => slide.remove());
+    
+    const existingDots = carousel.querySelectorAll('.carousel-dot');
+    existingDots.forEach(dot => dot.remove());
+    
+    // Update active season button
+    document.querySelectorAll('.season-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.season === season);
+    });
+    
+    // Build slides and dots
+    images.forEach((imgPath, index) => {
+        const slide = document.createElement('div');
+        slide.className = 'carousel-slide' + (index === 0 ? ' active' : '');
+        slide.innerHTML = `
+            <div class="slide-blur-bg" style="background-image: url('${imgPath}');"></div>
+            <img class="slide-main-img" src="${imgPath}" alt="Minecraft Build">
+        `;
+        carousel.insertBefore(slide, carousel.querySelector('.carousel-arrow'));
+        
+        const dotsContainer = carousel.querySelector('.carousel-dots');
+        const dot = document.createElement('span');
+        dot.className = 'carousel-dot' + (index === 0 ? ' active' : '');
+        dot.onclick = () => goToSlide(index);
+        dotsContainer.appendChild(dot);
+    });
+    
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.carousel-slide');
+    const dots = document.querySelectorAll('.carousel-dot');
+    
+    window.showSlide = function(index) {
+        slides.forEach(s => s.classList.remove('active'));
+        dots.forEach(d => d.classList.remove('active'));
+        
+        currentSlide = index;
+        if (currentSlide >= slides.length) currentSlide = 0;
+        if (currentSlide < 0) currentSlide = slides.length - 1;
+        
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+    };
+    
+    window.changeSlide = function(direction) {
+        showSlide(currentSlide + direction);
+        resetSlideInterval();
+    };
+    
+    window.goToSlide = function(index) {
+        showSlide(index);
+        resetSlideInterval();
+    };
+    
+    function resetSlideInterval() {
+        clearInterval(slideInterval);
+        slideInterval = setInterval(() => {
+            changeSlide(1);
+        }, 5000);
+    }
+    
+    resetSlideInterval();
+}
+
+function switchSeason(season) {
+    if (season === currentSeason) return;
+    currentSeason = season;
+    clearInterval(slideInterval);
+    buildCarousel(season);
+}
 
 // Initialize page
 document.addEventListener('DOMContentLoaded', () => {
     initSmoothScroll();
     
-    // Initialize carousel
     const carousel = document.querySelector('.carousel');
+    if (!carousel) return;
     
-    if (carousel && carouselImages.length > 0) {
-        let currentSlide = 0;
-        let slideInterval;
-        
-        // Define navigation functions first (before creating dots)
-        function showSlide(index) {
-            const slides = document.querySelectorAll('.carousel-slide');
-            const dots = document.querySelectorAll('.carousel-dot');
-            
-            slides.forEach(slide => slide.classList.remove('active'));
-            dots.forEach(dot => dot.classList.remove('active'));
-            
-            currentSlide = index;
-            if (currentSlide >= slides.length) currentSlide = 0;
-            if (currentSlide < 0) currentSlide = slides.length - 1;
-            
-            slides[currentSlide].classList.add('active');
-            dots[currentSlide].classList.add('active');
-        }
-        
-        window.changeSlide = function(direction) {
-            showSlide(currentSlide + direction);
-            resetSlideInterval();
-        };
-        
-        window.goToSlide = function(index) {
-            showSlide(index);
-            resetSlideInterval();
-        };
-        
-        function resetSlideInterval() {
-            clearInterval(slideInterval);
-            slideInterval = setInterval(() => {
-                changeSlide(1);
-            }, 5000);
-        }
-        
-        // Dynamically build carousel slides and dots
-        carouselImages.forEach((imgPath, index) => {
-            // Create slide
-            const slide = document.createElement('div');
-            slide.className = 'carousel-slide' + (index === 0 ? ' active' : '');
-            slide.innerHTML = `
-                <div class="slide-blur-bg" style="background-image: url('${imgPath}');"></div>
-                <img class="slide-main-img" src="${imgPath}" alt="Minecraft Build">
-            `;
-            carousel.insertBefore(slide, carousel.querySelector('.carousel-arrow'));
-            
-            // Create dot
-            const dotsContainer = carousel.querySelector('.carousel-dots');
-            const dot = document.createElement('span');
-            dot.className = 'carousel-dot' + (index === 0 ? ' active' : '');
-            dot.onclick = () => goToSlide(index);
-            dotsContainer.appendChild(dot);
-        });
-        
-        // Auto-advance slides
-        slideInterval = setInterval(() => {
-            changeSlide(1);
-        }, 5000);
-    }
+    // Create season toggle container
+    const toggle = document.createElement('div');
+    toggle.className = 'season-toggle';
+    toggle.innerHTML = `
+        <button class="season-btn active" data-season="S1" onclick="switchSeason('S1')">S1</button>
+        <button class="season-btn" data-season="S2" onclick="switchSeason('S2')">S2</button>
+    `;
+    carousel.appendChild(toggle);
+    
+    // Build initial carousel
+    buildCarousel(currentSeason);
 });
 
-// Example: Map button click (redirects to BlueMap)
+// Map button click (redirects to BlueMap)
 document.getElementById('mapBtn')?.addEventListener('click', function(e) {
     e.preventDefault();
-    // Replace with actual BlueMap URL
-    const blueMapURL = 'https://bluecolored.de/bluemap';
-    window.open(blueMapURL, '_blank');
+    window.open('http://nekocraft.minecraft.horse:25583/', '_blank');
 });
 
 // Console welcome message

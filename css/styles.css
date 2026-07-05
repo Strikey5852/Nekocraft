@@ -8,7 +8,6 @@
 }
 
 :root {
-    /* Catppuccin Mocha Colors (Dark Mode) - Pink/Purple Focus */
     --bg-primary: #1e1e2e;
     --bg-secondary: #252538;
     --bg-tertiary: #313149;
@@ -437,6 +436,44 @@ body::after {
     max-height: 100%;
     object-fit: contain;
     border: 3px solid var(--bg-primary);
+}
+
+.season-toggle {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 3;
+}
+
+.season-btn {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.65rem;
+    background: rgba(30, 30, 46, 0.6);
+    backdrop-filter: blur(10px);
+    color: var(--text-primary);
+    padding: 10px 18px;
+    border-radius: 50px;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.season-btn:hover {
+    background: rgba(203, 166, 247, 0.3);
+    border-color: var(--accent);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), 0 0 15px rgba(203, 166, 247, 0.4);
+}
+
+.season-btn.active {
+    background: var(--accent);
+    color: var(--bg-primary);
+    border-color: var(--accent);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), 0 0 20px rgba(203, 166, 247, 0.6);
 }
 
 .carousel-dots {
