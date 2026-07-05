@@ -38,7 +38,8 @@ const carouselSeasons = {
         'S1/s1-6.jpg',
         'S1/s1-7.png',
         'S1/s1-8.png',
-        'S1/s1-9.png'
+        'S1/s1-9.png',
+        'S1/s1-10.png'
     ],
     S2: [
     ]
